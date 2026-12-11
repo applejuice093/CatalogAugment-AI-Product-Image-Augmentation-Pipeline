@@ -101,6 +101,14 @@ export class GeometricTransformationService {
       let stdout = "";
       let stderr = "";
 
+      // Without an "error" listener, a missing interpreter (ENOENT) or a failed
+      // spawn is emitted as an unhandled exception that can crash the process.
+      child.on("error", (err) => {
+        reject(
+          new Error(`Failed to start Python interpreter "${this.pythonPath}": ${err.message}`)
+        );
+      });
+
       child.stdout.on("data", (chunk) => {
         stdout += chunk.toString();
       });
@@ -127,7 +135,8 @@ export class GeometricTransformationService {
             paths: parsed.paths,
           });
         } catch (err) {
-          reject(new Error(`Failed to parse transformation JSON: ${stdout}`));
+          const reason = err instanceof Error ? err.message : String(err);
+          reject(new Error(`Failed to parse transformation JSON (${reason}): ${stdout}`));
         }
       });
     });
