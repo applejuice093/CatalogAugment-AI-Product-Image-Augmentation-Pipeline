@@ -36,3 +36,13 @@ ml_pipeline/outputs/models/
 *.sw?
 .playwright-mcp/
 .agents/
+
+# Python virtual environments and tool caches
+.venv/
+venv/
+env/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Test coverage output
+coverage/
