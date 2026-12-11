@@ -61,6 +61,17 @@ CatalogAugment-AI-Product-Image-Augmentation-Pipeline/
 
 ## Quick Start
 
+### Prerequisites
+
+| Component | Used for | Notes |
+| :--- | :--- | :--- |
+| **Node.js 20.19+ or 22.12+** | Web studio and API | Required by Vite 8 (`^20.19.0 || >=22.12.0`) |
+| **Python 3.10+** | `ml_pipeline/` and the backend Python bridges | Install deps from `requirements.txt` |
+| **PostgreSQL** | Products, jobs, results, users | Start with `docker compose up -d` (see below) |
+| **Redis** *(optional)* | Background job queue (BullMQ) | Also provided by `docker-compose.yml` |
+| **ComfyUI** *(optional)* | Generative augmentation in the studio | Defaults to `http://127.0.0.1:8188` |
+| **Ollama** *(optional)* | Local vision-language model | Defaults to `http://127.0.0.1:11434` (`moondream`) |
+
 ### 1. Run the Python ML/DL Pipeline (Weeks 1–4)
 
 ```bash
