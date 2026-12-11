@@ -4,6 +4,7 @@ import os from "node:os";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import sharp from "sharp";
+import { resolvePythonExecutable } from "../utils/pythonExecutable.ts";
 
 const execFileAsync = promisify(execFile);
 
@@ -31,7 +32,7 @@ export class RmbgNeuralSegmentationProvider implements ISegmentationProvider {
   readonly name = "briaai-rmbg-1.4";
   readonly version = "1.4.0";
 
-  private pythonPath = "C:\\A\\ComfyUI_windows_portable\\python_embeded\\python.exe";
+  private pythonPath = resolvePythonExecutable();
   private scriptPath = path.resolve(process.cwd(), "server/scripts/segment_rmbg.py");
 
   async segment(inputImageId: string, imageBuffer: Buffer): Promise<SegmentationOutput> {

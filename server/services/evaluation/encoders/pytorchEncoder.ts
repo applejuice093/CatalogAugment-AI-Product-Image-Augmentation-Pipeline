@@ -1,18 +1,16 @@
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import type { IImageEncoder } from "../types.ts";
 import { FeatureImageEncoder } from "./featureEncoder.ts";
-
-const EMBEDDED_PYTHON = "C:\\A\\ComfyUI_windows_portable\\python_embeded\\python.exe";
+import { resolvePythonExecutable } from "../../../utils/pythonExecutable.ts";
 
 export class PyTorchImageEncoder implements IImageEncoder {
   readonly name = "pytorch-resnet18-catalogaugment-256";
   readonly dimension = 256;
 
-  private readonly pythonPath = existsSync(EMBEDDED_PYTHON) ? EMBEDDED_PYTHON : "python";
+  private readonly pythonPath = resolvePythonExecutable();
   private readonly scriptPath = path.resolve(process.cwd(), "server/scripts/pytorch_embed.py");
   private readonly fallbackEncoder = new FeatureImageEncoder();
   private readonly cache = new Map<string, number[]>();

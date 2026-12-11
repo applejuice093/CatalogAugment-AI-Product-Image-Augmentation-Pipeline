@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { config } from "../config/unifiedConfig.ts";
+import { resolvePythonExecutable } from "../utils/pythonExecutable.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -57,7 +58,7 @@ export class GeometricTransformationService {
   private scriptPath: string;
 
   constructor(
-    pythonPath: string = "C:\\A\\ComfyUI_windows_portable\\python_embeded\\python.exe",
+    pythonPath: string = resolvePythonExecutable(),
     scriptPath: string = path.resolve(__dirname, "../scripts/transform_perspective.py")
   ) {
     this.pythonPath = pythonPath;
@@ -100,6 +101,14 @@ export class GeometricTransformationService {
       let stdout = "";
       let stderr = "";
 
+      // Without an "error" listener, a missing interpreter (ENOENT) or a failed
+      // spawn is emitted as an unhandled exception that can crash the process.
+      child.on("error", (err) => {
+        reject(
+          new Error(`Failed to start Python interpreter "${this.pythonPath}": ${err.message}`)
+        );
+      });
+
       child.stdout.on("data", (chunk) => {
         stdout += chunk.toString();
       });
@@ -126,7 +135,8 @@ export class GeometricTransformationService {
             paths: parsed.paths,
           });
         } catch (err) {
-          reject(new Error(`Failed to parse transformation JSON: ${stdout}`));
+          const reason = err instanceof Error ? err.message : String(err);
+          reject(new Error(`Failed to parse transformation JSON (${reason}): ${stdout}`));
         }
       });
     });

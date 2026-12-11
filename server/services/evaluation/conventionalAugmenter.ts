@@ -4,11 +4,10 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { resolvePythonExecutable } from "../../utils/pythonExecutable.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DEFAULT_PYTHON_PATH =
-  process.env.PYTHON_EXECUTABLE ||
-  "C:\\A\\ComfyUI_windows_portable\\python_embeded\\python.exe";
+const DEFAULT_PYTHON_PATH = resolvePythonExecutable();
 const ALBUMENTATIONS_SCRIPT = path.resolve(
   __dirname,
   "../../scripts/albumentations_augment.py"

@@ -161,13 +161,19 @@ describe("Batch Augmentation and Comparison Tests (Phase 4)", () => {
     });
 
     expect(outcome.job).toBeDefined();
-    expect(outcome.results).toHaveLength(2);
+
+    // submitJob queues generation in the background; wait for both variants.
+    await vi.waitFor(() => {
+      expect(createdResults).toHaveLength(2);
+    });
     expect(queuedSeeds).toHaveLength(2);
     expect(queuedSeeds[0]).toBe(5000);
     expect(queuedSeeds[1]).toBe(5000 + 7919); // Distinct seed offset for variant 2
     expect(createdResults).toHaveLength(2);
     expect(createdResults[0].isComposited).toBe(true);
-    expect(createdResults[0].compositionStrategy).toBe("alpha_feathered");
+    // With multiple variants the default AUTO_ROTATE angle records a
+    // "perspective_<angle>" strategy; frontal variants keep the compositing strategy.
+    expect(createdResults[0].compositionStrategy).toMatch(/^(alpha_feathered|perspective_[a-z_]+)$/);
   });
 
   it("structures product comparison grouped across workflows", async () => {

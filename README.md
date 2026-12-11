@@ -31,20 +31,29 @@ Full methodology, charts, confusion matrices, t-SNE plots, visual-search retriev
 
 ```text
 CatalogAugment-AI-Product-Image-Augmentation-Pipeline/
+├── README.md                                 # Project overview and setup instructions
 ├── PROJECT_REPORT.md                         # Complete final technical report (Weeks 1–4)
+├── STUDY_GUIDE.md                            # Architecture, REST API reference & presentation Q&A
+├── USER_GUIDE.md / USER_GUIDE.pdf             # Web studio walkthrough with annotated screenshots
 ├── requirements.txt                          # Python ML/DL dependencies
+├── .env.example                              # Template for backend environment variables
+├── docker-compose.yml                        # Local PostgreSQL (pgvector) and Redis services
 ├── ml_pipeline/                              # Reproducible Python ML & Evaluation Pipeline
 │   ├── 01_dataset_preparation.py             # Week 1: Dataset download, normalization, splits & EDA
 │   ├── 02_albumentations_pipeline.py         # Week 2: Albumentations pipeline & realistic/unrealistic audit
 │   ├── 03_diffusers_generative.py            # Week 3: Diffusers + RMBG-1.4 + 3D Angles + Quality Gate
 │   ├── 04_pytorch_train_and_evaluate.py      # Week 3–4: PyTorch ResNet-18 training & 5-condition benchmark
 │   ├── CatalogAugment_Full_Pipeline.ipynb    # Interactive Jupyter Notebook covering all 4 milestones
-│   ├── data/                                 # Prepared splits, Albumentations, Diffusers & Stress Test sets
+│   ├── run_all.py                            # Runs all 4 stages sequentially and writes a run summary
+│   ├── data/                                 # Prepared splits, Albumentations, Diffusers & Stress Test sets (generated, git-ignored)
 │   └── outputs/                              # CSV/JSON manifests, evaluation tables, figures & .pt checkpoints
 ├── server/                                   # Express + TypeScript + Prisma Backend API
 │   ├── scripts/                              # Python bridges (RMBG-1.4, 3D homography, Albumentations, PyTorch)
 │   └── services/                             # Augmentation, Segmentation, Quality, Dataset & Evaluation services
 ├── src/                                      # React + Vite + Tailwind Interactive Studio Frontend
+├── tests/                                    # Vitest unit & API tests for the backend services and routes
+├── workflows/                                # ComfyUI workflow templates (background, lighting, lifestyle)
+├── docs/screenshots/                         # UI screenshots used by the guides
 └── prisma/                                   # PostgreSQL schema & migrations
 ```
 
@@ -52,9 +61,24 @@ CatalogAugment-AI-Product-Image-Augmentation-Pipeline/
 
 ## Quick Start
 
+### Prerequisites
+
+| Component | Used for | Notes |
+| :--- | :--- | :--- |
+| **Node.js 20.19+ or 22.12+** | Web studio and API | Required by Vite 8 (`^20.19.0 || >=22.12.0`) |
+| **Python 3.10+** | `ml_pipeline/` and the backend Python bridges | Install deps from `requirements.txt` |
+| **PostgreSQL** | Products, jobs, results, users | Start with `docker compose up -d` (see below) |
+| **Redis** *(optional)* | Background job queue (BullMQ) | Also provided by `docker-compose.yml` |
+| **ComfyUI** *(optional)* | Generative augmentation in the studio | Defaults to `http://127.0.0.1:8188` |
+| **Ollama** *(optional)* | Local vision-language model | Defaults to `http://127.0.0.1:11434` (`moondream`) |
+
 ### 1. Run the Python ML/DL Pipeline (Weeks 1–4)
 
 ```bash
+# (Recommended) create an isolated virtual environment
+python -m venv .venv
+# Windows: .venv\Scripts\activate    Linux/macOS: source .venv/bin/activate
+
 # Install Python dependencies (PyTorch CUDA recommended)
 pip install -r requirements.txt
 
@@ -71,18 +95,53 @@ python ml_pipeline/03_diffusers_generative.py
 python ml_pipeline/04_pytorch_train_and_evaluate.py
 ```
 
+To run every stage in order with a single command (stops at the first failing stage and
+writes `ml_pipeline/outputs/pipeline_run_summary.json`):
+
+```bash
+python ml_pipeline/run_all.py
+```
+
+`ml_pipeline/03_diffusers_generative.py` also accepts `--segment-only` (run only RMBG-1.4
+segmentation), `--skip-segment` (reuse existing cutouts) and `--force` (regenerate existing samples).
+
 Or open **`ml_pipeline/CatalogAugment_Full_Pipeline.ipynb`** in Jupyter to review all outputs, tables, and charts interactively.
 
 ### 2. Run the Full-Stack Web Application
 
 ```bash
-# Install Node dependencies & push Prisma schema to PostgreSQL
+# 1. Start PostgreSQL (and Redis) locally with Docker
+docker compose up -d
+
+# 2. Create your local environment file and set BETTER_AUTH_SECRET
+cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
+
+# 3. Install Node dependencies & push Prisma schema to PostgreSQL
 npm install
+npx prisma generate
 npx prisma db push
 
-# Start backend API + React frontend
+# 4. Start backend API (:3001) + React frontend (:5173) together
 npm run dev
 ```
+
+The studio is then served at <http://localhost:5173>; Vite proxies `/api` requests to the
+Express server on port 3001.
+
+### 3. Tests, Linting and Type Checking
+
+```bash
+npx prisma generate   # required once after install: several tests import the Prisma client
+npm test              # vitest run (tests/*.test.ts)
+npm run lint          # oxlint
+npx tsc -b            # type-check frontend, Vite config and server projects
+npm run build         # type-check and build the frontend into dist/
+```
+
+> **Note:** the backend calls helper Python scripts (RMBG-1.4 segmentation, perspective
+> transforms, Albumentations, PyTorch embeddings). Set `PYTHON_EXECUTABLE` to the Python
+> interpreter that has `requirements.txt` installed if it is not on `PATH` as `python3`
+> (Linux/macOS) or `python` (Windows).
 
 ---
 

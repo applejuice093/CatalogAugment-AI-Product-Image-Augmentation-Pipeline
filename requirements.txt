@@ -19,3 +19,7 @@ numpy>=1.26.0
 pandas>=2.2.0
 scikit-learn>=1.4.0
 matplotlib>=3.8.0
+
+# Optional: only needed to open ml_pipeline/CatalogAugment_Full_Pipeline.ipynb
+# jupyter>=1.0.0
+# ipykernel>=6.29.0

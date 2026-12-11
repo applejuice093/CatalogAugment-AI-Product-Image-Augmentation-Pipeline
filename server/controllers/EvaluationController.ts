@@ -98,10 +98,20 @@ export class EvaluationController extends BaseController {
 
       // Enrich with product names and SKUs
       const productIds = rawResults.map((r) => r.productId);
-      const products = await prisma.product.findMany({
-        where: { id: { in: productIds } },
-        select: { id: true, name: true, sku: true, category: true },
-      });
+      // Enrichment is best-effort: if the database is unreachable, still return
+      // the ranked matches using the SKU/name carried on each search result.
+      let products: Array<{ id: string; name: string; sku: string | null; category: string | null }> = [];
+      try {
+        products = await prisma.product.findMany({
+          where: { id: { in: productIds } },
+          select: { id: true, name: true, sku: true, category: true },
+        });
+      } catch (dbErr) {
+        console.warn(
+          "[EvaluationController.searchCatalog] Could not load product details, returning unenriched results:",
+          dbErr instanceof Error ? dbErr.message : dbErr
+        );
+      }
       const prodMap = new Map(products.map((p) => [p.id, p]));
 
       const results = rawResults.map((r, idx) => {

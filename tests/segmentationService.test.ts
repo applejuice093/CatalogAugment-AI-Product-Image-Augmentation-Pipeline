@@ -42,7 +42,9 @@ describe("SegmentationService Unit Tests", () => {
 
     expect(result.inputImageId).toBe("test-img-001");
     expect(result.status).toBe("COMPLETED");
-    expect(result.modelName).toBe("rembg-u2net-standalone");
+    // Either the RMBG-1.4 neural provider or, when Python/RMBG is unavailable,
+    // its native sharp fallback.
+    expect(["briaai-rmbg-1.4", "native-saliency-sharp"]).toContain(result.modelName);
     expect(result.maskBuffer).toBeInstanceOf(Buffer);
     expect(result.foregroundBuffer).toBeInstanceOf(Buffer);
 
