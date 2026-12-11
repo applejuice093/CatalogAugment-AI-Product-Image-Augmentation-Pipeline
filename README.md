@@ -110,13 +110,23 @@ Or open **`ml_pipeline/CatalogAugment_Full_Pipeline.ipynb`** in Jupyter to revie
 ### 2. Run the Full-Stack Web Application
 
 ```bash
-# Install Node dependencies & push Prisma schema to PostgreSQL
+# 1. Start PostgreSQL (and Redis) locally with Docker
+docker compose up -d
+
+# 2. Create your local environment file and set BETTER_AUTH_SECRET
+cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
+
+# 3. Install Node dependencies & push Prisma schema to PostgreSQL
 npm install
+npx prisma generate
 npx prisma db push
 
-# Start backend API + React frontend
+# 4. Start backend API (:3001) + React frontend (:5173) together
 npm run dev
 ```
+
+The studio is then served at <http://localhost:5173>; Vite proxies `/api` requests to the
+Express server on port 3001.
 
 ---
 
