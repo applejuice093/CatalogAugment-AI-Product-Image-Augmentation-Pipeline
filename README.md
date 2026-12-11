@@ -75,6 +75,10 @@ CatalogAugment-AI-Product-Image-Augmentation-Pipeline/
 ### 1. Run the Python ML/DL Pipeline (Weeks 1–4)
 
 ```bash
+# (Recommended) create an isolated virtual environment
+python -m venv .venv
+# Windows: .venv\Scripts\activate    Linux/macOS: source .venv/bin/activate
+
 # Install Python dependencies (PyTorch CUDA recommended)
 pip install -r requirements.txt
 
@@ -90,6 +94,16 @@ python ml_pipeline/03_diffusers_generative.py
 # Week 4: Train 4 PyTorch ResNet-18 models & run 5-condition robustness evaluation
 python ml_pipeline/04_pytorch_train_and_evaluate.py
 ```
+
+To run every stage in order with a single command (stops at the first failing stage and
+writes `ml_pipeline/outputs/pipeline_run_summary.json`):
+
+```bash
+python ml_pipeline/run_all.py
+```
+
+`ml_pipeline/03_diffusers_generative.py` also accepts `--segment-only` (run only RMBG-1.4
+segmentation), `--skip-segment` (reuse existing cutouts) and `--force` (regenerate existing samples).
 
 Or open **`ml_pipeline/CatalogAugment_Full_Pipeline.ipynb`** in Jupyter to review all outputs, tables, and charts interactively.
 
