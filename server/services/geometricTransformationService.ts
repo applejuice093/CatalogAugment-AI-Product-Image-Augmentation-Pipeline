@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { config } from "../config/unifiedConfig.ts";
+import { resolvePythonExecutable } from "../utils/pythonExecutable.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -57,7 +58,7 @@ export class GeometricTransformationService {
   private scriptPath: string;
 
   constructor(
-    pythonPath: string = "C:\\A\\ComfyUI_windows_portable\\python_embeded\\python.exe",
+    pythonPath: string = resolvePythonExecutable(),
     scriptPath: string = path.resolve(__dirname, "../scripts/transform_perspective.py")
   ) {
     this.pythonPath = pythonPath;
