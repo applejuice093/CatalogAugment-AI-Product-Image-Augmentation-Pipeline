@@ -31,20 +31,29 @@ Full methodology, charts, confusion matrices, t-SNE plots, visual-search retriev
 
 ```text
 CatalogAugment-AI-Product-Image-Augmentation-Pipeline/
+├── README.md                                 # Project overview and setup instructions
 ├── PROJECT_REPORT.md                         # Complete final technical report (Weeks 1–4)
+├── STUDY_GUIDE.md                            # Architecture, REST API reference & presentation Q&A
+├── USER_GUIDE.md / USER_GUIDE.pdf             # Web studio walkthrough with annotated screenshots
 ├── requirements.txt                          # Python ML/DL dependencies
+├── .env.example                              # Template for backend environment variables
+├── docker-compose.yml                        # Local PostgreSQL (pgvector) and Redis services
 ├── ml_pipeline/                              # Reproducible Python ML & Evaluation Pipeline
 │   ├── 01_dataset_preparation.py             # Week 1: Dataset download, normalization, splits & EDA
 │   ├── 02_albumentations_pipeline.py         # Week 2: Albumentations pipeline & realistic/unrealistic audit
 │   ├── 03_diffusers_generative.py            # Week 3: Diffusers + RMBG-1.4 + 3D Angles + Quality Gate
 │   ├── 04_pytorch_train_and_evaluate.py      # Week 3–4: PyTorch ResNet-18 training & 5-condition benchmark
 │   ├── CatalogAugment_Full_Pipeline.ipynb    # Interactive Jupyter Notebook covering all 4 milestones
-│   ├── data/                                 # Prepared splits, Albumentations, Diffusers & Stress Test sets
+│   ├── run_all.py                            # Runs all 4 stages sequentially and writes a run summary
+│   ├── data/                                 # Prepared splits, Albumentations, Diffusers & Stress Test sets (generated, git-ignored)
 │   └── outputs/                              # CSV/JSON manifests, evaluation tables, figures & .pt checkpoints
 ├── server/                                   # Express + TypeScript + Prisma Backend API
 │   ├── scripts/                              # Python bridges (RMBG-1.4, 3D homography, Albumentations, PyTorch)
 │   └── services/                             # Augmentation, Segmentation, Quality, Dataset & Evaluation services
 ├── src/                                      # React + Vite + Tailwind Interactive Studio Frontend
+├── tests/                                    # Vitest unit & API tests for the backend services and routes
+├── workflows/                                # ComfyUI workflow templates (background, lighting, lifestyle)
+├── docs/screenshots/                         # UI screenshots used by the guides
 └── prisma/                                   # PostgreSQL schema & migrations
 ```
 
