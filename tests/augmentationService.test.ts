@@ -161,7 +161,15 @@ describe("AugmentationService Unit Tests", () => {
     });
 
     expect(outcome.job).toBeDefined();
-    expect(outcome.results).toHaveLength(1);
+
+    // submitJob queues generation in the background, so wait until the job
+    // reaches a terminal state before checking the generated results.
+    await vi.waitFor(() => {
+      const statuses = mockJobRepo.updateStatus.mock.calls.map((c: unknown[]) => c[1]);
+      expect(statuses.some((st: unknown) => st === "COMPLETED" || st === "FAILED")).toBe(true);
+    });
+
+    expect(mockResultRepo.create).toHaveBeenCalledTimes(1);
     expect(mockComfyUIClient.uploadImage).toHaveBeenCalledTimes(2);
     expect(mockComfyUIClient.queuePrompt).toHaveBeenCalled();
     expect(mockJobRepo.updateStatus).toHaveBeenCalledWith(
