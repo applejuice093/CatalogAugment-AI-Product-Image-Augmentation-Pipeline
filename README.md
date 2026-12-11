@@ -128,6 +128,21 @@ npm run dev
 The studio is then served at <http://localhost:5173>; Vite proxies `/api` requests to the
 Express server on port 3001.
 
+### 3. Tests, Linting and Type Checking
+
+```bash
+npx prisma generate   # required once after install: several tests import the Prisma client
+npm test              # vitest run (tests/*.test.ts)
+npm run lint          # oxlint
+npx tsc -b            # type-check frontend, Vite config and server projects
+npm run build         # type-check and build the frontend into dist/
+```
+
+> **Note:** the backend calls helper Python scripts (RMBG-1.4 segmentation, perspective
+> transforms, Albumentations, PyTorch embeddings). Set `PYTHON_EXECUTABLE` to the Python
+> interpreter that has `requirements.txt` installed if it is not on `PATH` as `python3`
+> (Linux/macOS) or `python` (Windows).
+
 ---
 
 ## Rubric Coverage Checklist
