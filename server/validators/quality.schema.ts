@@ -6,11 +6,11 @@ export const qualityAssessParamSchema = z.object({
 
 export const qualityReviewBodySchema = z.object({
   decision: z.enum(["PASS", "REJECT", "NEEDS_REVIEW", "APPROVED"]),
-  reviewNotes: z.string().optional(),
-  rejectionReason: z.string().optional(),
+  reviewNotes: z.string().max(2000, "Review notes cannot exceed 2000 characters").optional(),
+  rejectionReason: z.string().max(500, "Rejection reason cannot exceed 500 characters").optional(),
 });
 
 export const qualityQueueQuerySchema = z.object({
-  limit: z.coerce.number().min(1).max(100).default(50),
-  offset: z.coerce.number().min(0).default(0),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+  offset: z.coerce.number().int().min(0).default(0),
 });
