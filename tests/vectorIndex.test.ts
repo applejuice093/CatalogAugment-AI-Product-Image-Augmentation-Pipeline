@@ -50,3 +50,35 @@ describe("VectorIndex Unit Tests", () => {
     expect(results[1].productId).toBe("prod-hat");
   });
 });
+
+describe("VectorIndex robustness", () => {
+  const make = (id: string, embedding: number[]): IndexedCatalogItem => ({
+    id,
+    productId: id,
+    sku: id,
+    imagePath: `${id}.png`,
+    isAugmented: false,
+    augmentationType: "original",
+    embedding,
+  });
+
+  it("skips indexed embeddings whose dimension differs from the query", () => {
+    const index = new VectorIndex();
+    index.addAll([make("good", [1, 0, 0]), make("wrong-dim", [1, 0]), make("other", [0, 1, 0])]);
+
+    const results = index.search([1, 0, 0], 5);
+
+    expect(results.map((r) => r.itemId)).toEqual(["good", "other"]);
+    expect(results.every((r) => Number.isFinite(r.similarityScore))).toBe(true);
+  });
+
+  it("returns no results for topK <= 0 and all results for a non-finite topK", () => {
+    const index = new VectorIndex();
+    index.addAll([make("a", [1, 0]), make("b", [0, 1]), make("c", [0.5, 0.5])]);
+
+    expect(index.search([1, 0], 0)).toHaveLength(0);
+    expect(index.search([1, 0], -2)).toHaveLength(0);
+    expect(index.search([1, 0], Number.NaN)).toHaveLength(3);
+    expect(index.search([1, 0], 2.9)).toHaveLength(2);
+  });
+});

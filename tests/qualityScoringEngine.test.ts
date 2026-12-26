@@ -74,3 +74,31 @@ describe("QualityScoringEngine Unit Tests", () => {
     expect(report.breakdown.needsReviewCount).toBe(1);
   });
 });
+
+describe("QualityScoringEngine input handling", () => {
+  const engine = new QualityScoringEngine({
+    passThreshold: 80,
+    rejectThreshold: 50,
+    criticalFgThreshold: 65,
+  });
+
+  it("does not mutate the caller's artifacts array when a gate adds a message", () => {
+    const artifacts: string[] = [];
+    const signals: QualitySignals = {
+      foreground: { psnr: 18, mse: 1200, maskedPixelCount: 5000, preservationScore: 45 },
+      similarity: { perceptualDistance: 2, similarityScore: 92 },
+      sharpness: { laplacianVariance: 250, sharpnessScore: 90, isBlurred: false },
+      exposure: { underExposedRatio: 0.02, overExposedRatio: 0.03, exposureScore: 95, hasClipping: false },
+      artifacts,
+      vlm: { available: false },
+    };
+
+    const first = engine.evaluate(signals);
+    const second = engine.evaluate(signals);
+
+    expect(artifacts).toHaveLength(0);
+    expect(first.signals.artifacts.some((a) => a.includes("Foreground identity"))).toBe(true);
+    // Re-evaluating the same signals must not accumulate duplicate gate messages
+    expect(second.signals.artifacts).toHaveLength(1);
+  });
+});

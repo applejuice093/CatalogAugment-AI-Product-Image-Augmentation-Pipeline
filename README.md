@@ -96,10 +96,12 @@ python ml_pipeline/04_pytorch_train_and_evaluate.py
 ```
 
 To run every stage in order with a single command (stops at the first failing stage and
-writes `ml_pipeline/outputs/pipeline_run_summary.json`):
+writes `ml_pipeline/outputs/pipeline_run_summary.json`, including when a stage fails):
 
 ```bash
 python ml_pipeline/run_all.py
+python ml_pipeline/run_all.py --list-stages       # show stage numbers
+python ml_pipeline/run_all.py --from-stage 3      # resume at stage 3 after fixing a failure
 ```
 
 `ml_pipeline/03_diffusers_generative.py` also accepts `--segment-only` (run only RMBG-1.4

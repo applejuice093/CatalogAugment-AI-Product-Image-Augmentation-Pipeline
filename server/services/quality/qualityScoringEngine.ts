@@ -42,7 +42,10 @@ export class QualityScoringEngine {
    * Computes the composite quality score and determines the pass/reject/needs_review decision
    */
   evaluate(signals: QualitySignals): QualityAssessmentResult {
-    const { foreground, similarity, sharpness, exposure, vlm, artifacts } = signals;
+    const { foreground, similarity, sharpness, exposure, vlm } = signals;
+    // Work on a copy: the gate messages below used to be unshifted into the
+    // caller's own artifacts array, mutating the input signals as a side effect.
+    const artifacts = [...signals.artifacts];
 
     let compositeScore: number;
 
@@ -108,7 +111,7 @@ export class QualityScoringEngine {
       vlmConsistencyScore: vlm.available ? vlm.identityScore : undefined,
       compositeScore,
       decision,
-      signals,
+      signals: { ...signals, artifacts },
     };
   }
 

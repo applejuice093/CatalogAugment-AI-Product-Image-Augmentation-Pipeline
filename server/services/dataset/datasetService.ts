@@ -199,8 +199,12 @@ export class DatasetService {
     const splitConfig = dataset.splitConfig as unknown as DatasetSplitConfig;
 
     const records: DatasetItemRecord[] = items.map((it) => {
-      const ext = it.imagePath.split(".").pop() || "png";
-      const archivePath = `images/${it.split}/${it.sku}_${it.id.slice(0, 8)}.${ext}`;
+      const rawExt = it.imagePath.includes(".") ? it.imagePath.split(".").pop() || "" : "";
+      const ext = /^[A-Za-z0-9]{1,5}$/.test(rawExt) ? rawExt.toLowerCase() : "png";
+      // SKUs are user-provided: strip path separators and other characters that
+      // would create nested/unsafe entries (e.g. "../") or invalid filenames in the ZIP.
+      const safeSku = it.sku.replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^[._]+/, "") || "sku";
+      const archivePath = `images/${it.split}/${safeSku}_${it.id.slice(0, 8)}.${ext}`;
 
       return {
         id: it.id,

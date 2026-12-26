@@ -28,7 +28,9 @@ const envSchema = z.object({
   MAX_FILE_SIZE_MB: z.coerce.number().default(10),
   COMFYUI_URL: z.string().default("http://127.0.0.1:8188"),
   COMFYUI_WS_URL: z.string().default("ws://127.0.0.1:8188/ws"),
-  COMFYUI_WORKFLOWS_PATH: z.string().default("C:/A/ComfyUI_windows_portable/ComfyUI/user/default/workflows"),
+  // Default to a neutral relative folder (absent unless created) instead of a
+  // machine-specific Windows path. Point it at a ComfyUI workflows folder to import extra workflows.
+  COMFYUI_WORKFLOWS_PATH: z.string().default("comfyui_workflows"),
   COMFYUI_CHECKPOINT: z.string().default("Realistic_Vision_V6.0_NV_B1_inpainting_fp16.safetensors"),
   COMFYUI_TIMEOUT_MS: z.coerce.number().default(180000),
   OLLAMA_BASE_URL: z.string().default("http://127.0.0.1:11434"),
