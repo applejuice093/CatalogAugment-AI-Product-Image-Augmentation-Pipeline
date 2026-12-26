@@ -1,9 +1,10 @@
 import { z } from "zod";
 
 export const createDatasetSchema = z.object({
-  name: z.string().min(1, "Dataset name is required").max(100),
-  version: z.string().default("1.0.0"),
-  description: z.string().optional(),
+  // Trim first so a whitespace-only name is rejected instead of stored as blank.
+  name: z.string().trim().min(1, "Dataset name is required").max(100),
+  version: z.string().trim().min(1).max(32).default("1.0.0"),
+  description: z.string().trim().max(2000).optional(),
   splitConfig: z
     .object({
       trainRatio: z.number().min(0.1).max(0.9).default(0.7),
