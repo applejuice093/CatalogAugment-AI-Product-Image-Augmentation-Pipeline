@@ -40,6 +40,9 @@ export class VectorIndex {
       // Dot product of L2-normalized vectors = cosine similarity
       let dot = 0;
       const targetVec = item.embedding;
+      // An embedding of a different length (e.g. from another encoder) would read
+      // past its end and turn the score into NaN, which breaks the ranking.
+      if (targetVec.length !== dim) continue;
       for (let i = 0; i < dim; i++) {
         dot += queryEmbedding[i] * targetVec[i];
       }
@@ -53,7 +56,9 @@ export class VectorIndex {
     // Sort descending by similarity score
     scored.sort((a, b) => b.score - a.score);
 
-    const topResults = scored.slice(0, topK);
+    // Guard against invalid topK values: negative counts would slice from the end.
+    const limit = Number.isFinite(topK) ? Math.max(0, Math.floor(topK)) : scored.length;
+    const topResults = scored.slice(0, limit);
 
     return topResults.map(({ item, score }) => ({
       productId: item.productId,
